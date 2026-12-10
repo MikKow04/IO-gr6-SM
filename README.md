@@ -10,6 +10,26 @@ obsługiwanych algorytmów: `bubble`, `insertion`, `selection`, `merge`, `quick`
 lub `heap`. Dopuszczalne jest sortowanie tablicy obiektów według jednej
 własności; w tym przypadku należy podać nazwę własności jako `column`
 (również poprawne są aliasy `property`, `columnName` i `propertyName`).
+Opcjonalne pole `iterationLimit` ogranicza liczbę zakończonych iteracji każdego
+algorytmu; pominięcie pola lub wartość równa 0 albo mniejsza oznacza pełne
+sortowanie. Po osiągnięciu dodatniego limitu odpowiedź zawiera aktualny zbiór,
+który może być częściowo posortowany, ale zachowuje wszystkie elementy wejściowe.
+Iteracją jest przebieg algorytmu bubble/insertion/selection, pełny etap łączenia
+w merge sort, jedna partycja quicksort albo pojedyncza operacja kopcowania w
+heap sort.
+
+Przykład zatrzymania sortowania bubble po jednym przebiegu:
+
+```json
+{
+  "dataType": "integer",
+  "values": [4, 3, 2, 1],
+  "algorithms": ["bubble"],
+  "iterationLimit": 1
+}
+```
+
+Wynikowy zbiór `sortedValues` będzie równy `[3, 2, 1, 4]`.
 
 ```json
 {

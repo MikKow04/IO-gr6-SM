@@ -102,7 +102,7 @@ public class SortingService {
             request.getValues().forEach(values::add);
 
             long start = System.nanoTime();
-            sortValues(values, algorithm, comparator);
+            sortValues(values, algorithm, comparator, request.getIterationLimit());
             double elapsedMs = (System.nanoTime() - start) / 1_000_000.0;
 
             ArrayNode sortedValues = JsonNodeFactory.instance.arrayNode();
@@ -201,25 +201,27 @@ public class SortingService {
     private void sortValues(
             List<JsonNode> values,
             String algorithm,
-            Comparator<JsonNode> comparator) {
+            Comparator<JsonNode> comparator,
+            int iterationLimit) {
+        IterationLimit limit = new IterationLimit(iterationLimit);
         switch (algorithm) {
             case "bubble":
-                bubbleSort(values, comparator);
+                bubbleSort(values, comparator, limit);
                 break;
             case "insertion":
-                insertionSort(values, comparator);
+                insertionSort(values, comparator, limit);
                 break;
             case "selection":
-                selectionSort(values, comparator);
+                selectionSort(values, comparator, limit);
                 break;
             case "merge":
-                mergeSort(values, comparator);
+                mergeSort(values, comparator, limit);
                 break;
             case "quick":
-                quickSort(values, 0, values.size() - 1, comparator);
+                quickSort(values, 0, values.size() - 1, comparator, limit);
                 break;
             case "heap":
-                heapSort(values, comparator);
+                heapSort(values, comparator, limit);
                 break;
             default:
                 throw new IllegalArgumentException(
@@ -255,20 +257,29 @@ public class SortingService {
 
     private void bubbleSort(
             List<JsonNode> values,
-            Comparator<JsonNode> comparator) {
+            Comparator<JsonNode> comparator,
+            IterationLimit limit) {
         for (int end = values.size() - 1; end > 0; end--) {
+            if (!limit.canContinue()) {
+                return;
+            }
             for (int i = 0; i < end; i++) {
                 if (comparator.compare(values.get(i), values.get(i + 1)) > 0) {
                     swap(values, i, i + 1);
                 }
             }
+            limit.completeIteration();
         }
     }
 
     private void insertionSort(
             List<JsonNode> values,
-            Comparator<JsonNode> comparator) {
+            Comparator<JsonNode> comparator,
+            IterationLimit limit) {
         for (int i = 1; i < values.size(); i++) {
+            if (!limit.canContinue()) {
+                return;
+            }
             JsonNode current = values.get(i);
             int position = i - 1;
 
@@ -279,13 +290,18 @@ public class SortingService {
             }
 
             values.set(position + 1, current);
+            limit.completeIteration();
         }
     }
 
     private void selectionSort(
             List<JsonNode> values,
-            Comparator<JsonNode> comparator) {
+            Comparator<JsonNode> comparator,
+            IterationLimit limit) {
         for (int i = 0; i < values.size() - 1; i++) {
+            if (!limit.canContinue()) {
+                return;
+            }
             int smallest = i;
 
             for (int j = i + 1; j < values.size(); j++) {
@@ -295,43 +311,57 @@ public class SortingService {
             }
 
             swap(values, i, smallest);
+            limit.completeIteration();
         }
     }
 
     private void mergeSort(
             List<JsonNode> values,
-            Comparator<JsonNode> comparator) {
+            Comparator<JsonNode> comparator,
+            IterationLimit limit) {
         if (values.size() < 2) {
             return;
         }
 
-        int middle = values.size() / 2;
-        List<JsonNode> left = new ArrayList<>(values.subList(0, middle));
-        List<JsonNode> right = new ArrayList<>(
-                values.subList(middle, values.size()));
-
-        mergeSort(left, comparator);
-        mergeSort(right, comparator);
-
-        int leftIndex = 0;
-        int rightIndex = 0;
-        int outputIndex = 0;
-
-        while (leftIndex < left.size() && rightIndex < right.size()) {
-            if (comparator.compare(
-                    left.get(leftIndex), right.get(rightIndex)) <= 0) {
-                values.set(outputIndex++, left.get(leftIndex++));
-            } else {
-                values.set(outputIndex++, right.get(rightIndex++));
+        for (int width = 1; width < values.size();) {
+            if (!limit.canContinue()) {
+                return;
             }
-        }
 
-        while (leftIndex < left.size()) {
-            values.set(outputIndex++, left.get(leftIndex++));
-        }
+            List<JsonNode> merged = new ArrayList<>(values);
+            for (int start = 0; start < values.size();) {
+                int middle = start + Math.min(width, values.size() - start);
+                int end = middle + Math.min(width, values.size() - middle);
+                int leftIndex = start;
+                int rightIndex = middle;
+                int outputIndex = start;
 
-        while (rightIndex < right.size()) {
-            values.set(outputIndex++, right.get(rightIndex++));
+                while (leftIndex < middle && rightIndex < end) {
+                    if (comparator.compare(
+                            values.get(leftIndex), values.get(rightIndex)) <= 0) {
+                        merged.set(outputIndex++, values.get(leftIndex++));
+                    } else {
+                        merged.set(outputIndex++, values.get(rightIndex++));
+                    }
+                }
+
+                while (leftIndex < middle) {
+                    merged.set(outputIndex++, values.get(leftIndex++));
+                }
+
+                while (rightIndex < end) {
+                    merged.set(outputIndex++, values.get(rightIndex++));
+                }
+                start = end;
+            }
+
+            values.clear();
+            values.addAll(merged);
+            limit.completeIteration();
+            if (width > values.size() / 2) {
+                break;
+            }
+            width *= 2;
         }
     }
 
@@ -339,8 +369,9 @@ public class SortingService {
             List<JsonNode> values,
             int low,
             int high,
-            Comparator<JsonNode> comparator) {
-        if (low >= high) {
+            Comparator<JsonNode> comparator,
+            IterationLimit limit) {
+        if (low >= high || !limit.canContinue()) {
             return;
         }
 
@@ -364,27 +395,37 @@ public class SortingService {
             }
         }
 
+        limit.completeIteration();
         if (low < right) {
-            quickSort(values, low, right, comparator);
+            quickSort(values, low, right, comparator, limit);
         }
 
         if (left < high) {
-            quickSort(values, left, high, comparator);
+            quickSort(values, left, high, comparator, limit);
         }
     }
 
     private void heapSort(
             List<JsonNode> values,
-            Comparator<JsonNode> comparator) {
+            Comparator<JsonNode> comparator,
+            IterationLimit limit) {
         int size = values.size();
 
         for (int root = size / 2 - 1; root >= 0; root--) {
+            if (!limit.canContinue()) {
+                return;
+            }
             heapify(values, size, root, comparator);
+            limit.completeIteration();
         }
 
         for (int end = size - 1; end > 0; end--) {
+            if (!limit.canContinue()) {
+                return;
+            }
             swap(values, 0, end);
             heapify(values, end, 0, comparator);
+            limit.completeIteration();
         }
     }
 
@@ -417,5 +458,22 @@ public class SortingService {
         JsonNode temporary = values.get(first);
         values.set(first, values.get(second));
         values.set(second, temporary);
+    }
+
+    private static class IterationLimit {
+        private final int maximum;
+        private long completed;
+
+        private IterationLimit(int maximum) {
+            this.maximum = maximum;
+        }
+
+        private boolean canContinue() {
+            return maximum <= 0 || completed < maximum;
+        }
+
+        private void completeIteration() {
+            completed++;
+        }
     }
 }

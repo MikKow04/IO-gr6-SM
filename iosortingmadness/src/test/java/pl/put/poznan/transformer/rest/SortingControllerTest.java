@@ -45,4 +45,18 @@ class SortingControllerTest {
                                 + "\"values\":[],\"algorithms\":[\"quick\"]}"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void returnsPartiallySortedValuesWhenIterationLimitIsReached()
+            throws Exception {
+        mockMvc.perform(post("/api/sort")
+                        .contentType("application/json")
+                        .content("{\"dataType\":\"integer\","
+                                + "\"values\":[4,3,2,1],"
+                                + "\"algorithms\":[\"bubble\"],"
+                                + "\"iterationLimit\":1}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results[0].sortedValues")
+                        .value(org.hamcrest.Matchers.contains(3, 2, 1, 4)));
+    }
 }

@@ -7,9 +7,12 @@ import pl.put.poznan.transformer.rest.dto.SortRequest;
 import pl.put.poznan.transformer.rest.dto.SortResult;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -63,6 +66,60 @@ class SortingServiceTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> sortingService.sort(request));
+    }
+
+    @Test
+    void stopsAfterTheRequestedNumberOfCompletedIterations() throws Exception {
+        SortRequest request = request(
+                "integer",
+                "[4,1,5,2,3]",
+                ALL_ALGORITHMS,
+                "ascending");
+        request.setIterationLimit(1);
+        JsonNode sortedValues = OBJECT_MAPPER.readTree("[1,2,3,4,5]");
+        Set<JsonNode> expectedValues = new HashSet<>();
+        OBJECT_MAPPER.readTree("[4,1,5,2,3]").forEach(expectedValues::add);
+
+        List<SortResult> results = sortingService.sort(request);
+
+        for (SortResult result : results) {
+            assertEquals(5, result.getSortedValues().size());
+            Set<JsonNode> actualValues = new HashSet<>();
+            result.getSortedValues().forEach(actualValues::add);
+            assertEquals(expectedValues, actualValues);
+            assertNotEquals(sortedValues, result.getSortedValues(),
+                    result.getAlgorithm() + " should stop before sorting is complete");
+        }
+    }
+
+    @Test
+    void nonPositiveIterationLimitsRunToCompletion() throws Exception {
+        for (int iterationLimit : Arrays.asList(0, -1)) {
+            SortRequest request = request(
+                    "integer", "[4,1,5,2,3]", ALL_ALGORITHMS, "ascending");
+            request.setIterationLimit(iterationLimit);
+
+            List<SortResult> results = sortingService.sort(request);
+
+            for (SortResult result : results) {
+                assertEquals(OBJECT_MAPPER.readTree("[1,2,3,4,5]"),
+                        result.getSortedValues());
+            }
+        }
+    }
+
+    @Test
+    void iterationLimitAboveRequiredStepsRunsToCompletion() throws Exception {
+        SortRequest request = request(
+                "integer", "[4,1,5,2,3]", ALL_ALGORITHMS, "ascending");
+        request.setIterationLimit(1000);
+
+        List<SortResult> results = sortingService.sort(request);
+
+        for (SortResult result : results) {
+            assertEquals(OBJECT_MAPPER.readTree("[1,2,3,4,5]"),
+                    result.getSortedValues());
+        }
     }
 
     @Test

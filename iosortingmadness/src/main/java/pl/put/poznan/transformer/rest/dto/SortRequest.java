@@ -8,6 +8,7 @@ public class SortRequest {
     private String dataType;
     private JsonNode values;
     private List<String> algorithms;
+    private int iterationLimit;
     private String order = "ascending";
     private String column;
     private String property;
@@ -38,6 +39,14 @@ public class SortRequest {
 
     public void setAlgorithms(List<String> algorithms) {
         this.algorithms = algorithms;
+    }
+
+    public int getIterationLimit() {
+        return iterationLimit;
+    }
+
+    public void setIterationLimit(int iterationLimit) {
+        this.iterationLimit = iterationLimit;
     }
 
     public String getOrder() {
