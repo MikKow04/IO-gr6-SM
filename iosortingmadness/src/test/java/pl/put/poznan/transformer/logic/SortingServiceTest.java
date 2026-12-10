@@ -97,6 +97,39 @@ class SortingServiceTest {
     }
 
     @Test
+    void sortsObjectsByAColumnWithEverySupportedAlgorithm() throws Exception {
+        SortRequest request = request(
+                null,
+                "[{\"name\":\"Ada\",\"age\":30},{\"name\":\"Bob\",\"age\":20}]",
+                ALL_ALGORITHMS,
+                "ascending");
+        request.setColumn("age");
+
+        List<SortResult> results = sortingService.sort(request);
+
+        assertEquals(ALL_ALGORITHMS.size(), results.size());
+        for (SortResult result : results) {
+            assertEquals(
+                    OBJECT_MAPPER.readTree(
+                            "[{\"name\":\"Bob\",\"age\":20},{\"name\":\"Ada\",\"age\":30}]"),
+                    result.getSortedValues());
+        }
+    }
+
+    @Test
+    void rejectsAnInvalidObjectColumn() throws Exception {
+        SortRequest request = request(
+                null,
+                "[{\"name\":\"Ada\",\"age\":30},{\"name\":\"Bob\",\"age\":20}]",
+                Arrays.asList("quick"),
+                "ascending");
+        request.setColumn("salary");
+
+        assertThrows(IllegalArgumentException.class,
+                () -> sortingService.sort(request));
+    }
+
+    @Test
     void rejectsAnUnsupportedAlgorithm() throws Exception {
         SortRequest request = request(
                 "integer", "[2,1]", Arrays.asList("unknown"), "ascending");

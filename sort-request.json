@@ -1,6 +1,12 @@
 {
-  "dataType": "integer",
-  "values": [8, 3, 5, 1],
-  "algorithms": ["bubble", "quick"],
+  "dataType": "text",
+  "column": "name",
+  "values": [
+    { "name": "Ada", "age": 30 },
+    { "name": "Jan", "age": 22 },
+    { "name": "Ola", "age": 27 },
+    { "name": "Marek", "age": 19 }
+  ],
+  "algorithms": ["bubble", "insertion", "selection", "merge", "quick", "heap"],
   "order": "ascending"
 }

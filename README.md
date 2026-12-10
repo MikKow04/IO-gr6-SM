@@ -5,9 +5,11 @@ https://onedrive.live.com/:x:/g/personal/9ff7ef94c3e7582b/IQBtwnImKgpCSZXvDVkVMx
 ## REST API
 
 Wyślij żądanie `POST` na `/api/sort`. Zbiór `values` musi być niepustą tablicą
-jednego typu (`integer` albo `text`), a `algorithms` musi zawierać co najmniej
-jeden obsługiwany algorytm: `bubble`, `insertion`, `selection`, `merge`,
-`quick` lub `heap`.
+jednego typu (`integer` albo `text`). `algorithms` musi zawierać od 1 do 6
+obsługiwanych algorytmów: `bubble`, `insertion`, `selection`, `merge`, `quick`
+lub `heap`. Dopuszczalne jest sortowanie tablicy obiektów według jednej
+własności; w tym przypadku należy podać nazwę własności jako `column`
+(również poprawne są aliasy `property`, `columnName` i `propertyName`).
 
 ```json
 {
@@ -35,5 +37,19 @@ wybranego algorytmu:
       "sortedValues": [1, 3, 5, 8]
     }
   ]
+}
+```
+
+Przykład sortowania obiektów według kolumny `age`:
+
+```json
+{
+  "column": "age",
+  "values": [
+    {"name": "Ada", "age": 30},
+    {"name": "Bob", "age": 20}
+  ],
+  "algorithms": ["bubble", "merge"],
+  "order": "ascending"
 }
 ```

@@ -32,18 +32,29 @@ public class SortingService {
         }
 
         String dataType = request.getDataType();
-        Comparator<JsonNode> comparator = createComparator(dataType);
+        String column = resolveColumn(request);
+        boolean objects = request.getValues().get(0).isObject();
 
         for (JsonNode value : request.getValues()) {
-            boolean valid = "integer".equalsIgnoreCase(dataType)
-                    ? value.isIntegralNumber()
-                    : value.isTextual();
-
-            if (!valid) {
+            if (value.isObject() != objects) {
                 throw new IllegalArgumentException(
-                        "values must match dataType");
+                        "values must contain only objects or only scalar values");
             }
         }
+
+        if (objects) {
+            if (column == null || column.trim().isEmpty()) {
+                throw new IllegalArgumentException(
+                        "column name must be provided for object values");
+            }
+            column = column.trim();
+            dataType = validateObjectValues(request.getValues(), column, dataType);
+        } else {
+            validateScalarValues(request.getValues(), dataType);
+        }
+
+        Comparator<JsonNode> comparator =
+                createComparator(dataType, objects ? column : null);
 
         String order = request.getOrder();
         if ("descending".equalsIgnoreCase(order)) {
@@ -56,6 +67,10 @@ public class SortingService {
         if (request.getAlgorithms() == null || request.getAlgorithms().isEmpty()) {
             throw new IllegalArgumentException(
                     "select at least one sorting algorithm");
+        }
+        if (request.getAlgorithms().size() > SUPPORTED_ALGORITHMS.size()) {
+            throw new IllegalArgumentException(
+                    "select no more than 6 sorting algorithms");
         }
 
         List<String> algorithms = new ArrayList<>();
@@ -98,6 +113,91 @@ public class SortingService {
         return results;
     }
 
+    private String resolveColumn(SortRequest request) {
+        String[] candidates = {
+                request.getColumn(),
+                request.getProperty(),
+                request.getColumnName(),
+                request.getPropertyName(),
+                request.getSortBy()
+        };
+
+        for (String candidate : candidates) {
+            if (candidate != null && !candidate.trim().isEmpty()) {
+                return candidate.trim();
+            }
+        }
+
+        if (request.getColumns() != null && request.getColumns().size() == 1) {
+            return request.getColumns().get(0);
+        }
+        if (request.getColumns() != null && request.getColumns().size() > 1) {
+            throw new IllegalArgumentException(
+                    "exactly one column name must be provided");
+        }
+        return null;
+    }
+
+    private String validateObjectValues(
+            JsonNode values,
+            String column,
+            String requestedDataType) {
+        String detectedDataType = null;
+
+        for (JsonNode value : values) {
+            if (!value.isObject() || !value.has(column)
+                    || value.get(column).isNull()) {
+                throw new IllegalArgumentException(
+                        "invalid column name: " + column);
+            }
+
+            JsonNode propertyValue = value.get(column);
+            String propertyDataType = propertyValue.isIntegralNumber()
+                    ? "integer"
+                    : propertyValue.isTextual() ? "text" : null;
+
+            if (propertyDataType == null) {
+                throw new IllegalArgumentException(
+                        "column values must be integers or text");
+            }
+            if (detectedDataType == null) {
+                detectedDataType = propertyDataType;
+            } else if (!detectedDataType.equals(propertyDataType)) {
+                throw new IllegalArgumentException(
+                        "column values must have a consistent dataType");
+            }
+        }
+
+        if (requestedDataType != null
+                && !requestedDataType.isBlank()
+                && !requestedDataType.equalsIgnoreCase(detectedDataType)) {
+            throw new IllegalArgumentException(
+                    "values must match dataType");
+        }
+        return detectedDataType;
+    }
+
+    private void validateScalarValues(
+            JsonNode values,
+            String dataType) {
+        if (!"integer".equalsIgnoreCase(dataType)
+                && !"text".equalsIgnoreCase(dataType)) {
+            throw new IllegalArgumentException(
+                    "dataType must be integer or text");
+        }
+
+        for (JsonNode value : values) {
+            boolean valid = "integer".equalsIgnoreCase(dataType)
+                    ? value.isIntegralNumber()
+                    : value.isTextual();
+
+            if (!valid) {
+                throw new IllegalArgumentException(
+                        "values must match dataType");
+            }
+        }
+    }
+
     private void sortValues(
             List<JsonNode> values,
             String algorithm,
@@ -127,15 +227,26 @@ public class SortingService {
         }
     }
 
-    private Comparator<JsonNode> createComparator(String dataType) {
+    private Comparator<JsonNode> createComparator(
+            String dataType,
+            String column) {
+        boolean objectValues = column != null;
+
         if ("integer".equalsIgnoreCase(dataType)) {
             return (left, right) ->
-                    left.bigIntegerValue().compareTo(right.bigIntegerValue());
+                    objectValues
+                            ? left.get(column).bigIntegerValue()
+                                    .compareTo(right.get(column).bigIntegerValue())
+                            : left.bigIntegerValue()
+                                    .compareTo(right.bigIntegerValue());
         }
 
         if ("text".equalsIgnoreCase(dataType)) {
             return (left, right) ->
-                    left.textValue().compareTo(right.textValue());
+                    objectValues
+                            ? left.get(column).textValue()
+                                    .compareTo(right.get(column).textValue())
+                            : left.textValue().compareTo(right.textValue());
         }
 
         throw new IllegalArgumentException(
