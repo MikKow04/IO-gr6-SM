@@ -1,0 +1,6 @@
+{
+  "dataType": "integer",
+  "values": [8, 3, 5, 1],
+  "algorithms": ["bubble", "quick"],
+  "order": "ascending"
+}

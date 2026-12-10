@@ -1,3 +1,8 @@
-C:\Users\poord\Desktop\studia\semestr 5\inżynieria oprogramowania\projekt - Sorting Maddness\ioprojectarchitecture\src\main\java\pl\put\poznan\transformer\rest\TextTransformerController.java
-C:\Users\poord\Desktop\studia\semestr 5\inżynieria oprogramowania\projekt - Sorting Maddness\ioprojectarchitecture\src\main\java\pl\put\poznan\transformer\app\TextTransformerApplication.java
-C:\Users\poord\Desktop\studia\semestr 5\inżynieria oprogramowania\projekt - Sorting Maddness\ioprojectarchitecture\src\main\java\pl\put\poznan\transformer\logic\TextTransformer.java
+C:\Users\sowa\Documents\GitHub\IO-gr6-SM\iosortingmadness\src\main\java\pl\put\poznan\transformer\logic\TextTransformer.java
+C:\Users\sowa\Documents\GitHub\IO-gr6-SM\iosortingmadness\src\main\java\pl\put\poznan\transformer\logic\SortingService.java
+C:\Users\sowa\Documents\GitHub\IO-gr6-SM\iosortingmadness\src\main\java\pl\put\poznan\transformer\rest\dto\SortResult.java
+C:\Users\sowa\Documents\GitHub\IO-gr6-SM\iosortingmadness\src\main\java\pl\put\poznan\transformer\rest\dto\SortResponse.java
+C:\Users\sowa\Documents\GitHub\IO-gr6-SM\iosortingmadness\src\main\java\pl\put\poznan\transformer\rest\TextTransformerController.java
+C:\Users\sowa\Documents\GitHub\IO-gr6-SM\iosortingmadness\src\main\java\pl\put\poznan\transformer\app\TextTransformerApplication.java
+C:\Users\sowa\Documents\GitHub\IO-gr6-SM\iosortingmadness\src\main\java\pl\put\poznan\transformer\rest\dto\SortRequest.java
+C:\Users\sowa\Documents\GitHub\IO-gr6-SM\iosortingmadness\src\main\java\pl\put\poznan\transformer\rest\SortingController.java
