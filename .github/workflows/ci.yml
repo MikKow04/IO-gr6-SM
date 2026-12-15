@@ -1,3 +1,4 @@
+
 name: Java CI
 
 on: [push, pull_request]
@@ -8,13 +9,51 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+
     steps:
       - uses: actions/checkout@v5
+
       - name: Set up JDK 21
         uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: temurin
           cache: maven
+
       - name: Build and run tests
         run: mvn --batch-mode --no-transfer-progress verify
+
+      - name: Start API
+        run: |
+          mvn spring-boot:run > api.log 2>&1 &
+          echo $! > api.pid
+
+      - name: Wait for API
+        run: |
+          for i in {1..60}; do
+            if curl -s -o /dev/null \
+              -w "%{http_code}" \
+              http://localhost:8080/api/sort \
+              | grep -qE '^[245]'; then
+              echo "API is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          cat api.log
+          echo "API failed to start"
+          exit 1
+
+      - name: Send sorting request
+        run: |
+          curl -sS -f -X POST "http://localhost:8080/api/sort" \
+            -H "Content-Type: application/json" \
+            --data-binary "@sort-request.json" \
+            -o "sort-response.json"
+
+      - name: Upload sorting result
+        uses: actions/upload-artifact@v4
+        with:
+          name: sort-response
+          path: sort-response.json
