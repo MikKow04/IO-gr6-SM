@@ -5,7 +5,8 @@
     { "name": "Ada", "age": 30 },
     { "name": "Jan", "age": 22 },
     { "name": "Ola", "age": 27 },
-    { "name": "Marek", "age": 19 }
+    { "name": "Marek", "age": 19 },
+    { "name": "Adam", "age": 67 }
   ],
   "iterationlimit": 4,
   "algorithms": ["bubble", "insertion", "selection", "merge", "quick", "heap"],
