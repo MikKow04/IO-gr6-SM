@@ -13,31 +13,34 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up JDK 21
+      - name: Set up JDK 11
         uses: actions/setup-java@v5
         with:
-          java-version: '21'
+          java-version: '11'
           distribution: temurin
           cache: maven
 
       - name: Build and run tests
+        working-directory: iosortingmadness
         run: mvn --batch-mode --no-transfer-progress verify
 
       - name: Start API
+        working-directory: iosortingmadness
         run: |
-          mvn spring-boot:run > api.log 2>&1 &
-          echo $! > api.pid
+          mvn spring-boot:run > ../api.log 2>&1 &
+          echo $! > ../api.pid
 
       - name: Wait for API
         run: |
           for i in {1..60}; do
-            if curl -s -o /dev/null \
-              -w "%{http_code}" \
-              http://localhost:8080/api/sort \
-              | grep -qE '^[245]'; then
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+              http://localhost:8080/api/sort || true)
+
+            if [[ "$STATUS" =~ ^[24] ]]; then
               echo "API is ready"
               exit 0
             fi
+
             sleep 2
           done
 
