@@ -1,10 +1,14 @@
 
 name: Java CI
 
-on: [push, pull_request]
+on:
+  push:
+    paths-ignore:
+      - 'sort-response.json'
+  pull_request:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -60,3 +64,18 @@ jobs:
         with:
           name: sort-response
           path: sort-response.json
+
+      - name: Commit sorting result
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add sort-response.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update sorting result"
+            git push
+          else
+            echo "No changes in sorting result"
+          fi
