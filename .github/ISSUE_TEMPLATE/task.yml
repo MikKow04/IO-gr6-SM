@@ -1,0 +1,68 @@
+
+name: "Task"
+description: "Dodaj zadanie do wykonania w projekcie"
+title: "[TASK] "
+labels: ["task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Opisz zadanie do wykonania w projekcie IO-gr6-SM.
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Obszar projektu
+      options:
+        - GUI
+        - REST API
+        - Bubble Sort
+        - Insertion Sort
+        - Selection Sort
+        - Merge Sort
+        - Quick Sort
+        - Heap Sort
+        - Testy
+        - Dokumentacja
+        - Infrastruktura
+        - Inne
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Opis zadania
+      placeholder: Co należy zaimplementować lub poprawić?
+    validations:
+      required: true
+
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Kryteria akceptacji
+      description: Po czym poznamy, że zadanie zostało wykonane?
+      placeholder: |
+        - [ ] Wymaganie 1
+        - [ ] Wymaganie 2
+        - [ ] Wymaganie 3
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priorytet
+      options:
+        - Niski
+        - Średni
+        - Wysoki
+        - Krytyczny
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical_notes
+    attributes:
+      label: Uwagi techniczne
+      description: Dodatkowe informacje dotyczące implementacji.
