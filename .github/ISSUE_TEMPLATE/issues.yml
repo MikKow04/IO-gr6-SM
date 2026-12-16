@@ -1,0 +1,41 @@
+
+name: Bug Report
+description: Zgłoszenie błędu
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Opis błędu
+      description: Co nie działa?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Kroki do odtworzenia
+      placeholder: |
+        1. Otwórz...
+        2. Kliknij...
+        3. Zobacz błąd...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Oczekiwany rezultat
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Aktualny rezultat
+
+  - type: input
+    id: version
+    attributes:
+      label: Wersja aplikacji
