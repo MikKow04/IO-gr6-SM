@@ -1,0 +1,64 @@
+
+name: "Feature Request"
+description: "Zaproponuj nową funkcjonalność aplikacji"
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Zaproponuj funkcjonalność, która może rozwinąć
+        aplikację IO-gr6-SM.
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Obszar funkcjonalności
+      options:
+        - GUI
+        - REST API
+        - Algorytmy sortowania
+        - Analiza wydajności
+        - Obsługa danych
+        - Inne
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Jaki problem rozwiązuje ta funkcjonalność?
+      placeholder: Opisz potrzebę lub problem użytkownika.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proponowane rozwiązanie
+      placeholder: Opisz, jak miałaby działać nowa funkcjonalność.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatywne rozwiązania
+      description: Czy istnieją inne sposoby rozwiązania problemu?
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priorytet
+      options:
+        - Niski
+        - Średni
+        - Wysoki
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Dodatkowe informacje
+      description: Przykłady, grafiki lub dodatkowe wymagania.
