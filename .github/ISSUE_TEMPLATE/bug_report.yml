@@ -1,0 +1,88 @@
+
+name: "Bug Report"
+description: "Zgłoś błąd w działaniu aplikacji"
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dziękujemy za zgłoszenie błędu!
+        Opisz problem możliwie dokładnie.
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Moduł aplikacji
+      options:
+        - GUI
+        - REST API
+        - Algorytm sortowania
+        - Porównywanie wydajności
+        - Inne
+    validations:
+      required: true
+
+  - type: dropdown
+    id: algorithm
+    attributes:
+      label: Algorytm sortowania
+      description: Wybierz, jeśli problem dotyczy algorytmu.
+      options:
+        - Nie dotyczy
+        - Bubble Sort
+        - Insertion Sort
+        - Selection Sort
+        - Merge Sort
+        - Quick Sort
+        - Heap Sort
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Opis błędu
+      description: Co dokładnie nie działa?
+      placeholder: Opisz zaobserwowany problem...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Kroki do odtworzenia
+      placeholder: |
+        1. Uruchom aplikację.
+        2. Wprowadź dane...
+        3. Wybierz algorytm...
+        4. Kliknij Sortuj.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Oczekiwany rezultat
+      placeholder: Jak aplikacja powinna się zachować?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Rzeczywisty rezultat
+      placeholder: Co faktycznie się wydarzyło?
+    validations:
+      required: true
+
+  - type: textarea
+    id: input_data
+    attributes:
+      label: Dane wejściowe
+      description: Podaj przykładowy zestaw danych powodujący błąd.
+      placeholder: "[5, 2, 8, 1]"
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Dodatkowe informacje
+      description: Logi, komunikaty błędów, zrzuty ekranu.
