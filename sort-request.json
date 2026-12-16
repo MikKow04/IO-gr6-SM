@@ -8,7 +8,7 @@
     { "name": "Marek", "age": 19 },
     { "name": "Adam", "age": 67 }
   ],
-  "iterationlimit": 4,
+  "iterationLimit": 4,
   "algorithms": ["bubble", "insertion", "selection", "merge", "quick", "heap"],
   "order": "ascending"
 }

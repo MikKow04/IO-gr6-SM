@@ -15,12 +15,53 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+/**
+ * Validates sorting requests and applies the requested sorting algorithms.
+ *
+ * <p>Scalar values and object properties can be sorted as integers or text.
+ * Object values are compared using one selected property. Supported algorithms
+ * are bubble, insertion, selection, merge, quick, and heap sort. A positive
+ * iteration limit can stop each algorithm after its defined unit of work;
+ * non-positive limits allow the algorithm to finish.</p>
+ *
+ * <p>Each selected algorithm sorts its own copy of the input values, so
+ * results are independent and are returned in the order in which the
+ * algorithms were requested.</p>
+ */
 @Service
 public class SortingService {
 
+    /**
+     * Algorithm names accepted by this service after trimming and
+     * case-insensitive normalization.
+     */
     private static final Set<String> SUPPORTED_ALGORITHMS = new HashSet<>(
             Arrays.asList("bubble", "insertion", "selection", "merge", "quick", "heap"));
 
+    /**
+     * Validates a sorting request, sorts its values with each selected
+     * algorithm, and measures each algorithm's execution time.
+     *
+     * <p>Values must be a non-empty JSON array containing either scalar
+     * integers/text or objects. Object values require one property name,
+     * provided through one of the supported column aliases. Scalar values
+     * require a {@code dataType}; for object values the type is inferred from
+     * the selected property and, if supplied, must match {@code dataType}.
+     * The order must be {@code ascending} or {@code descending}.</p>
+     *
+     * <p>Each algorithm receives a separate copy of the input. If
+     * {@code iterationLimit} is positive, it limits completed iterations
+     * separately for each algorithm and a result may therefore be partially
+     * sorted. A non-positive limit does not impose a limit.</p>
+     *
+     * @param request request containing values, type, order, algorithms, and
+     *                optional object-property and iteration-limit settings
+     * @return one result per selected algorithm, in request order, including
+     *         sorted values and measured execution time in milliseconds
+     * @throws IllegalArgumentException if the request, its values, selected
+     *                                  algorithms, order, or object property
+     *                                  are invalid
+     */
     public List<SortResult> sort(SortRequest request) {
         if (request == null || request.getValues() == null
                 || !request.getValues().isArray()) {
@@ -113,6 +154,20 @@ public class SortingService {
         return results;
     }
 
+    /**
+     * Finds the object property to sort by, accepting the request's supported
+     * property aliases.
+     *
+     * <p>The first non-blank alias takes precedence. If none is provided, a
+     * single entry in {@code columns} is accepted. Multiple entries in
+     * {@code columns} are rejected because this service sorts by one property
+     * only.</p>
+     *
+     * @param request request containing the property aliases and columns list
+     * @return the trimmed property name, or {@code null} if none was supplied
+     * @throws IllegalArgumentException if more than one column is supplied
+     *                                  without a property alias
+     */
     private String resolveColumn(SortRequest request) {
         String[] candidates = {
                 request.getColumn(),
@@ -138,6 +193,19 @@ public class SortingService {
         return null;
     }
 
+    /**
+     * Validates the selected property on every object and detects its value
+     * type.
+     *
+     * @param values JSON array whose elements must be objects
+     * @param column property name used for comparison
+     * @param requestedDataType optional type supplied by the request
+     * @return detected property type: {@code integer} or {@code text}
+     * @throws IllegalArgumentException if the property is missing or null, its
+     *                                  values are not integers or text, values
+     *                                  have mixed types, or the requested type
+     *                                  does not match the detected type
+     */
     private String validateObjectValues(
             JsonNode values,
             String column,
@@ -177,6 +245,14 @@ public class SortingService {
         return detectedDataType;
     }
 
+    /**
+     * Ensures every scalar value matches the requested data type.
+     *
+     * @param values JSON array of scalar values
+     * @param dataType required type, either {@code integer} or {@code text}
+     * @throws IllegalArgumentException if the type is unsupported or any value
+     *                                  does not match it
+     */
     private void validateScalarValues(
             JsonNode values,
             String dataType) {
@@ -198,6 +274,17 @@ public class SortingService {
         }
     }
 
+    /**
+     * Dispatches sorting to the implementation matching the normalized
+     * algorithm name.
+     *
+     * @param values mutable list of values to sort
+     * @param algorithm normalized supported algorithm name
+     * @param comparator comparator defining the requested value ordering
+     * @param iterationLimit maximum number of completed iterations, or a
+     *                       non-positive value for no limit
+     * @throws IllegalArgumentException if the algorithm name is unsupported
+     */
     private void sortValues(
             List<JsonNode> values,
             String algorithm,
@@ -229,6 +316,19 @@ public class SortingService {
         }
     }
 
+    /**
+     * Creates a comparator for scalar values or for one property of object
+     * values.
+     *
+     * <p>Integers are compared numerically and text values lexicographically
+     * using Java's {@link String#compareTo(String)} ordering.</p>
+     *
+     * @param dataType value type, either {@code integer} or {@code text}
+     * @param column property name for object values, or {@code null} for
+     *               scalar values
+     * @return comparator for the requested value representation
+     * @throws IllegalArgumentException if {@code dataType} is unsupported
+     */
     private Comparator<JsonNode> createComparator(
             String dataType,
             String column) {
@@ -255,6 +355,14 @@ public class SortingService {
                 "dataType must be integer or text");
     }
 
+    /**
+     * Sorts values with bubble sort, completing one pass over the remaining
+     * unsorted prefix per iteration.
+     *
+     * @param values mutable list to sort
+     * @param comparator comparator defining the requested ordering
+     * @param limit shared counter limiting completed passes
+     */
     private void bubbleSort(
             List<JsonNode> values,
             Comparator<JsonNode> comparator,
@@ -272,6 +380,14 @@ public class SortingService {
         }
     }
 
+    /**
+     * Sorts values with insertion sort, inserting one next value into the
+     * sorted prefix per iteration.
+     *
+     * @param values mutable list to sort
+     * @param comparator comparator defining the requested ordering
+     * @param limit shared counter limiting completed insertions
+     */
     private void insertionSort(
             List<JsonNode> values,
             Comparator<JsonNode> comparator,
@@ -294,6 +410,14 @@ public class SortingService {
         }
     }
 
+    /**
+     * Sorts values with selection sort, selecting and placing one next value
+     * per iteration.
+     *
+     * @param values mutable list to sort
+     * @param comparator comparator defining the requested ordering
+     * @param limit shared counter limiting completed selections
+     */
     private void selectionSort(
             List<JsonNode> values,
             Comparator<JsonNode> comparator,
@@ -315,6 +439,16 @@ public class SortingService {
         }
     }
 
+    /**
+     * Sorts values with bottom-up merge sort.
+     *
+     * <p>Each iteration merges adjacent runs of the current width; the run
+     * width doubles after each completed iteration.</p>
+     *
+     * @param values mutable list to sort
+     * @param comparator comparator defining the requested ordering
+     * @param limit shared counter limiting completed merge passes
+     */
     private void mergeSort(
             List<JsonNode> values,
             Comparator<JsonNode> comparator,
@@ -365,6 +499,19 @@ public class SortingService {
         }
     }
 
+    /**
+     * Sorts the inclusive range from {@code low} to {@code high} using
+     * quicksort and the middle element as the partition pivot.
+     *
+     * <p>One completed partition counts as one iteration. Recursive
+     * partitions share the same limit.</p>
+     *
+     * @param values mutable list to sort
+     * @param low first index of the range
+     * @param high last index of the range
+     * @param comparator comparator defining the requested ordering
+     * @param limit shared counter limiting completed partitions
+     */
     private void quickSort(
             List<JsonNode> values,
             int low,
@@ -405,6 +552,17 @@ public class SortingService {
         }
     }
 
+    /**
+     * Sorts values with heap sort, first building a max heap and then
+     * repeatedly moving its root to the end of the remaining range.
+     *
+     * <p>Each heapification during heap construction and each root extraction
+     * counts as one iteration.</p>
+     *
+     * @param values mutable list to sort
+     * @param comparator comparator defining the requested ordering
+     * @param limit shared counter limiting completed heap operations
+     */
     private void heapSort(
             List<JsonNode> values,
             Comparator<JsonNode> comparator,
@@ -429,6 +587,15 @@ public class SortingService {
         }
     }
 
+    /**
+     * Restores the max-heap property for the subtree rooted at the given
+     * index, recursively correcting the affected child subtree if necessary.
+     *
+     * @param values list containing the heap
+     * @param size exclusive end index of the heap range
+     * @param root index of the subtree root
+     * @param comparator comparator defining the heap's ordering
+     */
     private void heapify(
             List<JsonNode> values,
             int size,
@@ -454,24 +621,51 @@ public class SortingService {
         }
     }
 
+    /**
+     * Exchanges the values at two indices in a mutable list.
+     *
+     * @param values list to modify
+     * @param first index of the first value
+     * @param second index of the second value
+     */
     private void swap(List<JsonNode> values, int first, int second) {
         JsonNode temporary = values.get(first);
         values.set(first, values.get(second));
         values.set(second, temporary);
     }
 
+    /**
+     * Tracks completed iterations for one algorithm invocation.
+     *
+     * <p>A non-positive maximum means that no iteration limit is enforced.</p>
+     */
     private static class IterationLimit {
+        /** Maximum completed iterations, or a non-positive value if unlimited. */
         private final int maximum;
+
+        /** Number of iterations completed so far. */
         private long completed;
 
+        /**
+         * Creates an iteration counter.
+         *
+         * @param maximum maximum completed iterations, or a non-positive value
+         *                for no limit
+         */
         private IterationLimit(int maximum) {
             this.maximum = maximum;
         }
 
+        /**
+         * Checks whether another iteration may begin.
+         *
+         * @return {@code true} if the counter is unlimited or below its maximum
+         */
         private boolean canContinue() {
             return maximum <= 0 || completed < maximum;
         }
 
+        /** Records one completed iteration. */
         private void completeIteration() {
             completed++;
         }
