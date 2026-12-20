@@ -80,7 +80,7 @@ jobs:
           path: sort-response.json
 
       - name: Commit sorting result
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref_type == 'branch'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
