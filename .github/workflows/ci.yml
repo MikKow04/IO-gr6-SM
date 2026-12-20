@@ -28,6 +28,13 @@ jobs:
         working-directory: iosortingmadness
         run: mvn --batch-mode --no-transfer-progress verify
 
+      - name: Upload distributable JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: io-sorting-madness-jar
+          path: iosortingmadness/target/*.jar
+          if-no-files-found: error
+
       - name: Start API
         working-directory: iosortingmadness
         run: |

@@ -1,3 +1,9 @@
+pl\put\poznan\transformer\rest\dto\SortResult.class
+pl\put\poznan\transformer\logic\SortingService$IterationLimit.class
+pl\put\poznan\transformer\rest\SortingController.class
+pl\put\poznan\transformer\rest\dto\SortRequest.class
 pl\put\poznan\transformer\app\TextTransformerApplication.class
+pl\put\poznan\transformer\logic\SortingService.class
 pl\put\poznan\transformer\rest\TextTransformerController.class
+pl\put\poznan\transformer\rest\dto\SortResponse.class
 pl\put\poznan\transformer\logic\TextTransformer.class
