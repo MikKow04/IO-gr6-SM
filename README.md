@@ -19,6 +19,15 @@ Automatyczne budowanie jest skonfigurowane w GitHub Actions w pliku
 Po poprawnym buildzie paczkę można pobrać z zakładki **Actions**: otwórz
 zakończony przebieg i pobierz artefakt `io-sorting-madness-jar`.
 
+## Dokumentacja techniczna
+
+Dokumentacja Javadoc generuje się automatycznie podczas `mvn verify` do
+`iosortingmadness/target/site/apidocs/`. Opisuje między innymi publiczny
+interfejs kontrolera `SortingController`.
+
+W GitHub Actions dokumentacja jest dostępna do pobrania jako artefakt
+`io-sorting-madness-javadoc` w szczegółach zakończonego przebiegu.
+
 ## REST API
 
 Wyślij żądanie `POST` na `/api/sort`. Zbiór `values` musi być niepustą tablicą

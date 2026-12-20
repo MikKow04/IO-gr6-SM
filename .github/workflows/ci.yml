@@ -35,6 +35,13 @@ jobs:
           path: iosortingmadness/target/*.jar
           if-no-files-found: error
 
+      - name: Upload generated Javadoc
+        uses: actions/upload-artifact@v4
+        with:
+          name: io-sorting-madness-javadoc
+          path: iosortingmadness/target/site/apidocs/
+          if-no-files-found: error
+
       - name: Start API
         working-directory: iosortingmadness
         run: |
